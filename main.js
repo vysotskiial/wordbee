@@ -3,10 +3,11 @@ let gameLetters = {inner: '', outer: []};
 let gameSolution = [];
 let score = 0;
 let found = [];
+let found_sorted = [];
 let word_score = 0;
 let guessed_words;
 let words_from_file = ''
-
+let is_collapsed=true;
 // control buttons
 const letterInput = document.querySelector('#letter-input')
 
@@ -30,10 +31,15 @@ function rightWord(selector, word) {
 	score = score + word_score;
 	document.getElementById("score").innerHTML = score;
 	found.push(word);
-	found.sort()
-	document.getElementById("numfound").innerHTML = found.length;
-	document.querySelector("#found_preview").innerHTML = found.join(" · ");
 
+	found_sorted.push(word);
+	found_sorted.sort();
+	document.getElementById("numfound").innerHTML = found.length;
+
+	if (is_collapsed)
+		document.querySelector("#found_preview").innerHTML = found.join(" · ");
+	else
+		document.querySelector("#found_preview").innerHTML = found_sorted.join(" · ");
 	// Modify hint tables accordingly
 	const ht = document.getElementById("hints_table");
 	let l = word[0];
@@ -146,6 +152,14 @@ letter.forEach(letter => {
 // Found words list popup
 const found_words = document.querySelector("#found_preview");
 found_words.addEventListener("click", () => {
+	is_collapsed = !is_collapsed;
+	
+	if (is_collapsed)
+		document.querySelector("#found_preview").innerHTML = found.join(" · ");
+	else
+		document.querySelector("#found_preview").innerHTML = found_sorted.join(" · ");
+	
+	const found_words = document.querySelector("#found_preview");
 	const expanded = found_words.classList.toggle("is-expanded");
 });
 found_words.addEventListener('mousedown', (event) => {
