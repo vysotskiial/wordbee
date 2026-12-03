@@ -225,19 +225,6 @@ p {
   overflow-wrap: anywhere;
 }
 
-.toggle {
-  flex: none;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font-size: 1.25rem;
-  line-height: 1;
-}
-
-.toggle.is-expanded {
-  transform: rotate(180deg);
-}
-
 .popup_page {
   display: none;
   position: fixed;

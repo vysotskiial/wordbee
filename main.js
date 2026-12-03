@@ -144,13 +144,13 @@ letter.forEach(letter => {
 })
 
 // Found words list popup
-const toggle_collapse = document.querySelector("#toggleText");
-toggle_collapse.addEventListener("click", () => {
-	const found_words = document.querySelector("#found_preview");
+const found_words = document.querySelector("#found_preview");
+found_words.addEventListener("click", () => {
 	const expanded = found_words.classList.toggle("is-expanded");
-	toggle_collapse.classList.toggle("is-expanded", expanded);
-	toggle_collapse.setAttribute("aria-expanded", String(expanded));
-	toggle_collapse.setAttribute("aria-label", expanded ? "show less" : "show more");
+});
+found_words.addEventListener('mousedown', (event) => {
+	if (event.detail > 1)
+		event.preventDefault(); // prevent text selection with double click
 });
 
 // Preparations before starting
