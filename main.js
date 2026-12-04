@@ -30,7 +30,7 @@ function rightWord(selector, word) {
 	$(selector).fadeOut(500);
 	score = score + word_score;
 	document.getElementById("score").innerHTML = score;
-	found.push(word);
+	found.unshift(word);
 
 	found_sorted.push(word);
 	found_sorted.sort();
