@@ -14,6 +14,10 @@ document.getElementById("delete-button").addEventListener('click', () => {
 	letterInput.textContent = letterInput.textContent.substring(0, letterInput.textContent.length - 1);
 });
 
+document.getElementById("update_btn").addEventListener('click', () => {
+	generate_game(true);
+});
+
 function isPangram(word) {
 	for (l of gameLetters.outer) {
 		if (!(word.includes(l))) {
@@ -176,6 +180,7 @@ found_words.addEventListener('mousedown', (event) => {
 function prepareHintsTable() {
 	hint_lengths = lengthtable(gameSolution);
 	const hints_container = document.getElementById("hintsTable");
+	hints_container.innerHTML = ""
 	const table = document.createElement("table");
 	table.id = "hints_table";
 
@@ -262,7 +267,7 @@ function prepareHintsColumns() {
 	}
 
 	numberTable.appendChild(numberBody);
-	document.getElementById("hintsColumns").replaceChildren(numberTable);
+	hints_cols = document.getElementById("hintsColumns").replaceChildren(numberTable);
 }
 
 function randletter() {
@@ -328,8 +333,8 @@ function makeLetters() {
 }
 
 function makeSolution() {
+	gameSolution = []
 	const words = words_from_file.split("\n");
-	console.log(gameLetters.inner)
 	const possible = [...gameLetters.outer, gameLetters.inner];
 	let result=[];
 	let acceptable = 1
@@ -400,26 +405,28 @@ function maxwords()
 	return String(gameSolution.length)
 }
 
-
-async function fetch_file(){
-	words_from_file = await(await(fetch("filtered_words.txt"))).text();
-}
-
-async function prepare() {
+function generate_game(force_update = false)
+{
 	const now_date = new Date().toLocaleDateString('ru-RU');
-	console.log(localStorage.now_date);
-	await fetch_file();
-	if (localStorage.now_date == undefined || localStorage.now_date != now_date){
+	if (localStorage.now_date == undefined || localStorage.now_date != now_date
+	    || force_update){
 		localStorage.now_date=now_date;
+		localStorage.removeItem('found');
 		makeLetters();
-		localStorage.gameLetters = JSON.stringify(gameLetters);
+		found = []
+		score = 0
+		found_sorted = [];
+		word_score = 0;
+		document.querySelector("#found_preview").innerHTML = "";
+		document.getElementById("score").innerHTML = score;
+		document.getElementById("numfound").innerHTML = found.length;
 	}
 	else {
 		gameLetters = JSON.parse(localStorage.gameLetters);
 		if (localStorage.found !== undefined)
 			found = JSON.parse(localStorage.found);
-		console.log("hi");
 	}
+	localStorage.gameLetters = JSON.stringify(gameLetters);
 	makeSolution();
 	document.getElementById("maxscore").innerHTML = maxscore();
 	document.getElementById("maxwords").innerHTML = maxwords();
@@ -429,6 +436,15 @@ async function prepare() {
 		rightWord("", word);
 	document.querySelector('[data-cell-center]').innerText = gameLetters.inner;
 	putLetters();
+}
+
+async function fetch_file(){
+	words_from_file = await(await(fetch("filtered_words.txt"))).text();
+}
+
+async function prepare() {
+	await fetch_file();
+	generate_game();
 }
 
 prepare();
