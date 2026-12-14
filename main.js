@@ -5,7 +5,6 @@ let score = 0;
 let found = [];
 let found_sorted = [];
 let word_score = 0;
-let guessed_words;
 let words_from_file = ''
 let is_collapsed=true;
 // control buttons
@@ -13,6 +12,10 @@ const letterInput = document.querySelector('#letter-input')
 
 document.getElementById("delete-button").addEventListener('click', () => {
 	letterInput.textContent = letterInput.textContent.substring(0, letterInput.textContent.length - 1);
+});
+
+document.getElementById("update_btn").addEventListener('click', () => {
+	generate_game(true);
 });
 
 function isPangram(word) {
@@ -25,13 +28,22 @@ function isPangram(word) {
 }
 
 function rightWord(selector, word) {
-	$(".points").html("+" + word_score);
-	$(selector).fadeIn(1000);
-	$(selector).fadeOut(500);
+	word_score = word.length;
+	if (isPangram(word)) {
+		word_score = word_score + 7;
+	}
+	if (word.length == 4) {
+		word_score = word_score - 3;
+	}
+	if (selector !== "") { // if importing previous session
+		$(".points").html("+" + word_score);
+		$(selector).fadeIn(1000);
+		$(selector).fadeOut(500);
+		found.unshift(word);
+		localStorage.found = JSON.stringify(found);
+	}
 	score = score + word_score;
 	document.getElementById("score").innerHTML = score;
-	found.unshift(word);
-
 	found_sorted.push(word);
 	found_sorted.sort();
 	document.getElementById("numfound").innerHTML = found.length;
@@ -85,14 +97,11 @@ document.getElementById('enter-button').addEventListener('click', () => {
 	else if (found.includes(word))
 		wrongInput("#already-found");
 	else if (gameSolution.includes(word)){
-		word_score = word.length;
 		if (isPangram(word)) {
-			word_score = word_score + 7;
 			rightWord("#pangram", word);
 			return;
 		}
 		if (word.length == 4) {
-			word_score = word_score - 3;
 			rightWord("#good", word)
 		}
 		else if (word.length < 7) {
@@ -171,6 +180,7 @@ found_words.addEventListener('mousedown', (event) => {
 function prepareHintsTable() {
 	hint_lengths = lengthtable(gameSolution);
 	const hints_container = document.getElementById("hintsTable");
+	hints_container.innerHTML = ""
 	const table = document.createElement("table");
 	table.id = "hints_table";
 
@@ -257,7 +267,7 @@ function prepareHintsColumns() {
 	}
 
 	numberTable.appendChild(numberBody);
-	document.getElementById("hintsColumns").replaceChildren(numberTable);
+	hints_cols = document.getElementById("hintsColumns").replaceChildren(numberTable);
 }
 
 function randletter() {
@@ -323,8 +333,8 @@ function makeLetters() {
 }
 
 function makeSolution() {
+	gameSolution = []
 	const words = words_from_file.split("\n");
-	console.log(gameLetters.inner)
 	const possible = [...gameLetters.outer, gameLetters.inner];
 	let result=[];
 	let acceptable = 1
@@ -395,6 +405,38 @@ function maxwords()
 	return String(gameSolution.length)
 }
 
+function generate_game(force_update = false)
+{
+	const now_date = new Date().toLocaleDateString('ru-RU');
+	if (localStorage.now_date == undefined || localStorage.now_date != now_date
+	    || force_update){
+		localStorage.now_date=now_date;
+		localStorage.removeItem('found');
+		makeLetters();
+		found = []
+		score = 0
+		found_sorted = [];
+		word_score = 0;
+		document.querySelector("#found_preview").innerHTML = "";
+		document.getElementById("score").innerHTML = score;
+		document.getElementById("numfound").innerHTML = found.length;
+	}
+	else {
+		gameLetters = JSON.parse(localStorage.gameLetters);
+		if (localStorage.found !== undefined)
+			found = JSON.parse(localStorage.found);
+	}
+	localStorage.gameLetters = JSON.stringify(gameLetters);
+	makeSolution();
+	document.getElementById("maxscore").innerHTML = maxscore();
+	document.getElementById("maxwords").innerHTML = maxwords();
+	prepareHintsTable();
+	prepareHintsColumns();
+	for (word of found)
+		rightWord("", word);
+	document.querySelector('[data-cell-center]').innerText = gameLetters.inner;
+	putLetters();
+}
 
 async function fetch_file(){
 	words_from_file = await(await(fetch("filtered_words.txt"))).text();
@@ -402,15 +444,7 @@ async function fetch_file(){
 
 async function prepare() {
 	await fetch_file();
-	makeLetters();
-	makeSolution();
-	document.querySelector('[data-cell-center]').innerText = gameLetters.inner;
-
-	putLetters();
-	document.getElementById("maxscore").innerHTML = maxscore();
-	document.getElementById("maxwords").innerHTML = maxwords();
-	prepareHintsTable();
-	prepareHintsColumns();
+	generate_game();
 }
 
 prepare();

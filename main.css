@@ -263,3 +263,20 @@ p {
 #hintsTable td {
 	text-align: right;
 }
+
+.header-row {
+	display: flex;
+	position: relative;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+}
+
+.header-row h2 {
+	margin: 0;
+}
+
+.header-row button {
+	position: absolute;
+	right: 0;
+}
